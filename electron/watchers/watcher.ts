@@ -9,7 +9,11 @@ import { powerMonitor } from "electron";
 import { AppsManager } from "../helpers/apps-manager";
 import { MonitoredApp } from "../helpers/monitored-app";
 import { MonitoringManager } from "../helpers/monitoring-manager";
-import { Logging, LogLevel } from "../utils/logging";
+import {
+  reportTrackingError,
+  resetTrackingError,
+} from "../helpers/window-tracking";
+import { Logging } from "../utils/logging";
 import { Wakatime } from "./wakatime";
 
 export class Watcher {
@@ -27,6 +31,7 @@ export class Watcher {
   private handleActivity() {
     try {
       const window = activeWindow();
+      resetTrackingError();
       if (!MonitoringManager.isMonitored(window.info.path)) {
         return;
       }
@@ -48,14 +53,20 @@ export class Watcher {
         isWrite: false,
       });
     } catch (error) {
-      Logging.instance().log((error as Error).message, LogLevel.ERROR, true);
+      reportTrackingError(error);
     }
   }
 
   start() {
     this.stop();
     this.activeWindowSubscription = subscribeActiveWindow(
-      (windowInfo: WindowInfo) => {
+      (error, windowInfo) => {
+        if (error) {
+          reportTrackingError(error);
+          return;
+        }
+        if (!windowInfo) return;
+        resetTrackingError();
         if (!windowInfo.info.processId) return;
         if (this.activeWindow?.info.processId === windowInfo.info.processId) {
           return;
@@ -80,9 +91,11 @@ export class Watcher {
   stop() {
     if (this.activeWindowSubscription !== null) {
       unsubscribeActiveWindow(this.activeWindowSubscription);
+      this.activeWindowSubscription = null;
     }
     if (this.interval !== null) {
       clearInterval(this.interval);
+      this.interval = null;
     }
   }
 }

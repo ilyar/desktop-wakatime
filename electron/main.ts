@@ -1,5 +1,5 @@
 import path from "node:path";
-import { openWindowsAsync, WindowInfo } from "@miniben90/x-win";
+import { WindowInfo } from "@miniben90/x-win";
 import {
   app,
   BrowserWindow,
@@ -16,6 +16,8 @@ import { ConfigFile } from "./helpers/config-file";
 import { MonitoringManager } from "./helpers/monitoring-manager";
 import { PropertiesManager } from "./helpers/properties-manager";
 import { SettingsManager } from "./helpers/settings-manager";
+import { setupWaylandTracking } from "./helpers/wayland";
+import { getOpenWindows } from "./helpers/window-tracking";
 import { getLogFilePath } from "./utils";
 import { DeepLink, IpcKeys, WAKATIME_PROTOCALL } from "./utils/constants";
 import { Logging, LogLevel } from "./utils/logging";
@@ -249,7 +251,9 @@ if (!gotTheLock) {
     wakatime = new Wakatime();
     wakatime.init(tray);
     watcher = new Watcher(wakatime);
-    watcher.start();
+    if (await setupWaylandTracking()) {
+      watcher.start();
+    }
   });
 
   app.on("open-url", (_event, url) => {
@@ -276,7 +280,11 @@ async function windowsToApps(windows: WindowInfo[]) {
       )
       .sort((a, b) => a.info.name.localeCompare(b.info.name))
       .map(async (window) => {
-        const icon = (await window.getIconAsync()).data;
+        // A window can close or its extension can be disabled during enumeration
+        const icon = await window.getIconAsync().then(
+          (icon) => icon.data,
+          () => null,
+        );
         return {
           id: window.info.path,
           name: window.info.name,
@@ -319,14 +327,14 @@ ipcMain.on(IpcKeys.getAllApps, (event) => {
 });
 
 ipcMain.on(IpcKeys.getOpenApps, async (event) => {
-  const windows = await openWindowsAsync();
+  const windows = await getOpenWindows();
   const apps = await windowsToApps(windows);
   event.returnValue = apps.filter((app) => !AppsManager.isExcludedApp(app));
 });
 
 ipcMain.on(IpcKeys.getAllAvailableApps, async (event) => {
   const apps = AppsManager.instance().getAllApps();
-  const windows = await openWindowsAsync();
+  const windows = await getOpenWindows();
   const openApps = await windowsToApps(windows);
   const uniqueOpenApps = openApps
     .filter((app) => !AppsManager.instance().getApp(app.path))

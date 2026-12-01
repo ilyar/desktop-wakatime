@@ -10,6 +10,18 @@ https://wakatime.com/desktop
 
 Keep the app running in your system tray, and your app usage will show on your [WakaTime dashboard][dashboard].
 
+### GNOME Wayland
+
+Window tracking requires the `x-win@miniben90.org` GNOME Shell extension and `gdbus` (provided by GLib on GNOME systems)
+
+On first launch, choose **Install extension** when prompted, then log out and log back in so GNOME can discover it
+Start WakaTime again and choose **Enable extension** to begin tracking
+If the extension is already enabled, no setup is needed
+
+Choosing **Later** keeps WakaTime open with tracking paused, restart WakaTime to resume setup
+If setup fails, check the extension in the GNOME Extensions app for compatibility or load errors
+Other Wayland compositors are not supported by this integration, use an X11 session instead
+
 ## Local Development Setup
 
 ```shell
@@ -18,6 +30,8 @@ cd desktop-wakatime
 npm i
 npm run dev
 ```
+
+Run the window-tracking regression tests with `npm test`
 
 ## Generate Release
 

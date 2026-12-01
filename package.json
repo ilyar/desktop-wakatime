@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && electron-builder",
+    "test": "node --test tests/*.test.mjs",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "format": "prettier . --write"
@@ -19,7 +20,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.633.0",
-    "@miniben90/x-win": "^2.1.0",
+    "@miniben90/x-win": "3.7.0",
     "@radix-ui/react-avatar": "^1.1.0",
     "@radix-ui/react-checkbox": "^1.1.1",
     "@radix-ui/react-label": "^2.1.0",
