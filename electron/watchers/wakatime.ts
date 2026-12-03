@@ -1,6 +1,5 @@
-import path from "path";
 import { WindowInfo } from "@miniben90/x-win";
-import { app, nativeImage, Notification, shell, Tray } from "electron";
+import { app, Notification, shell, Tray } from "electron";
 import isDev from "electron-is-dev";
 import { autoUpdater } from "electron-updater";
 
@@ -15,6 +14,7 @@ import { SettingsManager } from "../helpers/settings-manager";
 import { exec, getCLIPath, getDeepLinkUrl, getPlatfrom } from "../utils";
 import { DeepLink } from "../utils/constants";
 import { Logging, LogLevel } from "../utils/logging";
+import { getTrayIcon } from "../utils/tray-icon";
 
 export class Wakatime {
   private lastEntitiy = "";
@@ -196,51 +196,33 @@ export class Wakatime {
           LogLevel.ERROR,
         );
         this.tray?.displayBalloon({
-          icon: nativeImage.createFromPath(
-            path.join(process.env.VITE_PUBLIC!, "trayIcon.png"),
-          ),
+          icon: getTrayIcon(),
           title: "WakaTime Error",
           content: `Error when running wakatime-cli: ${err}`,
         });
         if (`${err}`.includes("ENOENT")) {
-          this.tray?.setImage(
-            nativeImage.createFromPath(
-              path.join(process.env.VITE_PUBLIC!, "trayIconRed.png"),
-            ),
-          );
+          this.tray?.setImage(getTrayIcon(true));
           if (Notification.isSupported()) {
             const notification = new Notification({
               title: "WakaTime Error",
               body: "Unable to execute WakaTime cli. Please make sure WakaTime is not being blocked by AV software.",
-              icon: nativeImage.createFromPath(
-                path.join(process.env.VITE_PUBLIC!, "trayIconRed.png"),
-              ),
+              icon: getTrayIcon(true),
             });
             notification.show();
           }
         } else if (`${err}`.includes("EPERM")) {
-          this.tray?.setImage(
-            nativeImage.createFromPath(
-              path.join(process.env.VITE_PUBLIC!, "trayIconRed.png"),
-            ),
-          );
+          this.tray?.setImage(getTrayIcon(true));
           if (Notification.isSupported()) {
             const notification = new Notification({
               title: "WakaTime Error",
               body: "Microsoft Defender is blocking WakaTime. Please allow WakaTime to run so it can upload code stats to your dashboard.",
-              icon: nativeImage.createFromPath(
-                path.join(process.env.VITE_PUBLIC!, "trayIconRed.png"),
-              ),
+              icon: getTrayIcon(true),
             });
             notification.show();
           }
         }
       } else {
-        this.tray?.setImage(
-          nativeImage.createFromPath(
-            path.join(process.env.VITE_PUBLIC!, "trayIcon.png"),
-          ),
-        );
+        this.tray?.setImage(getTrayIcon());
       }
       if (output) {
         Logging.instance().log(

@@ -21,6 +21,7 @@ import { getOpenWindows } from "./helpers/window-tracking";
 import { getLogFilePath } from "./utils";
 import { DeepLink, IpcKeys, WAKATIME_PROTOCALL } from "./utils/constants";
 import { Logging, LogLevel } from "./utils/logging";
+import { getTrayIcon } from "./utils/tray-icon";
 import { AppData } from "./utils/validators";
 import { Wakatime } from "./watchers/wakatime";
 import { Watcher } from "./watchers/watcher";
@@ -162,9 +163,7 @@ function openMonitoredApps() {
 }
 
 function createTray() {
-  const trayIcon = nativeImage.createFromPath(
-    path.join(process.env.VITE_PUBLIC!, "trayIcon.png"),
-  );
+  const trayIcon = getTrayIcon();
   tray = new Tray(trayIcon);
   const contextMenu = Menu.buildFromTemplate([
     {
